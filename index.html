@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choro is Free: a security analysis of msg gov</title>
+<meta name="description" content="A security analysis of msg gov, the Brazilian government's encrypted messaging app, and the first public description of the Choro-02 stream cipher.">
+<link rel="alternate" hreflang="pt-BR" href="pt/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- DRAFT: remove this banner and every .todo element before publishing (see README.md). -->
+<div class="draft-banner">DRAFT — under embargo — do not share</div>
+
+<header class="top">
+  <div class="wrap">
+    <nav>
+      <a href="#summary">Summary</a>
+      <a href="#findings">Findings</a>
+      <a href="#users">For users</a>
+      <a href="#choro">The cipher</a>
+      <a href="#disclosure">Disclosure</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="lang" href="pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="hero">
+  <h1><span class="emoji" aria-hidden="true">😭</span> <em>Choro</em> is Free</h1>
+  <p class="sub">A security analysis of <strong>msg gov</strong>, the encrypted messaging app of the Brazilian federal government, and the first public description of its State stream cipher, <strong>Choro-02</strong>.</p>
+  <p class="authors">Diego F. Aranha — Aarhus University, Denmark</p>
+  <div class="buttons">
+    <a class="btn primary" href="paper/choro-is-free.pdf">Paper (PDF)</a>
+    <a class="btn" href="paper/choro-is-free-pt.pdf">Paper in Portuguese (PDF)</a>
+    <a class="btn" href="https://drive.proton.me/urls/SX4GBNJW1C#J1OlOrbPTq2d">Artifacts</a>
+  </div>
+  <p><span class="todo">TODO: add the PDFs under paper/ and an ePrint/arXiv link at release.</span></p>
+</div>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <div class="tldr">
+    <p><strong>msg gov</strong> is a modified version of the open-source Element (Matrix) messenger, distributed to Brazilian federal public servants. It is advertised as offering “two layers of encryption” with a proprietary cipher designed by the Brazilian Intelligence Agency (CEPESC/ABIN), end-to-end encryption of all communications including calls, and post-quantum protection.</p>
+    <p>We found that <strong>every cryptographic addition is either inert or wrong</strong>, and that the app’s real security is exactly that of the upstream Element code it inherited. The State cipher, Choro-02, also has a structural flaw that lets anyone who obtains a specific pair of outputs recover the key in minutes, although the app as deployed does not expose such pairs.</p>
+  </div>
+</section>
+
+<section id="findings">
+  <h2>What we found</h2>
+  <p>We analyzed the publicly available Android app (version code 223410280; version 2.1.11 on iOS). Each row compares what the app implies with what the binary actually does.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Component</th><th>Advertised or implied</th><th>What it actually does</th></tr></thead>
+    <tbody>
+      <tr><td>Choro-02 cipher</td><td>A sound stream cipher</td><td class="bad">Exact symmetry through all rounds; key recovery from a single “slid pair” of outputs</td></tr>
+      <tr><td>Message encryption</td><td>A second, independent layer</td><td class="bad">Choro-02 runs inside AES-256-CBC under the <em>same key</em>, so it adds no protection</td></tr>
+      <tr><td>1:1 calls</td><td>End-to-end encrypted media frames</td><td class="bad">Every frame of every call is encrypted under one constant, hardcoded key and nonce, taken from a test fixture</td></tr>
+      <tr><td>Group calls</td><td>End-to-end encrypted media frames</td><td class="bad">No frame encryption; the conference server sees plaintext media <span class="todo">TODO: revise after the v2.1.14 group-call check</span></td></tr>
+      <tr><td>Post-quantum layer</td><td>Hybrid ML-KEM-1024 key exchange</td><td class="bad">Keys are generated and advertised but never used</td></tr>
+      <tr><td>Library interface</td><td>Authenticated encryption</td><td class="bad">Exposes a raw stream cipher without integrity protection</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>What is still intact</h3>
+  <p>Because the fork modified the messaging, verification and calling code, we checked the properties that the app’s real security rests on. They hold: messages are authenticated before decryption, key material comes from a proper random number generator, emoji/decimal device verification (SAS) is unchanged, and calls keep standard WebRTC transport encryption (DTLS-SRTP) with fingerprint checks.</p>
+</section>
+
+<section id="users">
+  <h2>What this means for users</h2>
+  <div class="cards">
+    <div class="card ok">
+      <h3>Outsiders on the network</h3>
+      <p>Your messages and 1:1 calls remain protected by the standard Matrix/Element encryption and WebRTC transport encryption, which are unaffected by our findings.</p>
+    </div>
+    <div class="card warn">
+      <h3>The service operator</h3>
+      <p>The added layers give <strong>no extra protection</strong> against the operator of the server, which the Terms of Use say cannot access communications. A malicious server can mount the same attacks it could against ordinary Element. <span class="todo">TODO: align the group-call wording with the paper.</span></p>
+    </div>
+    <div class="card warn">
+      <h3>Future quantum computers</h3>
+      <p>The advertised post-quantum protection is not active. Traffic recorded today is protected only by classical cryptography.</p>
+    </div>
+  </div>
+  <h3>What you can do</h3>
+  <ul>
+    <li><strong>Verify devices</strong> of the people you talk to (the emoji comparison). This is what defends you against unknown devices being added to your conversations.</li>
+    <li><strong>Be cautious with group calls</strong> for sensitive content until the operator confirms they are end-to-end encrypted. <span class="todo">TODO: confirm after the group-call check.</span></li>
+    <li><strong>Install updates</strong> when version 4 is released, and check the release notes for the fixes listed below.</li>
+  </ul>
+</section>
+
+<section id="choro">
+  <h2>The Choro-02 cipher</h2>
+  <p>Choro-02 is the stream cipher at the core of <code>libharpia</code>, the government’s cryptographic library. Its design had not been published. We extracted it from the app, validated our description byte-for-byte against the binary, and publish it in the paper, so that independent experts can analyze it.</p>
+  <p>The cipher is a ChaCha-like design that diffuses well, but has one structural defect: an exact symmetry that holds with probability one through all rounds, regardless of the number of rounds. It resembles the known “slid pairs” of Salsa20 and is absent from ChaCha20. Given a single slid pair of output blocks, the full key can be recovered in minutes on a laptop.</p>
+  <p>In the deployed app this flaw is <strong>certificational</strong>: keys are derived with HKDF, so an attacker cannot obtain a slid pair, and we found no evidence of a deliberate backdoor. It is, however, the kind of property that public review exists to catch before a cipher is deployed.</p>
+</section>
+
+<section id="disclosure">
+  <h2>Disclosure</h2>
+  <p>We followed a coordinated disclosure process with a 90-day window. All experiments ran in an isolated lab, with Matrix clients and a server under our control; we did not access any real user’s communications or create accounts on the production service.</p>
+  <ol class="timeline">
+    <li><span class="when">September 2026</span>Report sent to the affected parties through the federal government CSIRTs, with reproduction instructions and analysis tools.</li>
+    <li><span class="when">October 15, 2026</span>Serpro, the operator, replied that development is the sole responsibility of ABIN and forwarded the report. ABIN’s project management acknowledged the findings the same day and announced a new version for December 2026.</li>
+    <li><span class="when">December 2026</span>Planned release of version 4. <span class="todo">TODO: update with what was fixed and whether we verified it.</span></li>
+    <li><span class="when"><span class="todo">TODO: date</span></span>Public release of the paper.</li>
+  </ol>
+  <p>We also reported weaknesses in the published post-quantum prototype that the next version builds on to its authors (<a href="https://github.com/mdo-br/matrix_pqc/issues/1">issue</a>).</p>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+
+  <details>
+    <summary>Is msg gov broken? Can someone read my messages?</summary>
+    <p>Not because of our findings. The protection that actually works comes from the open-source Element/Matrix code that msg gov is based on. The additions made on top of it do not add the security they are advertised to provide, so the app is no more secure than plain Element, and the claims made about it are not accurate.</p>
+  </details>
+
+  <details>
+    <summary>Did you find a backdoor?</summary>
+    <p>No. We found no evidence of a deliberate backdoor, and the flaw in Choro-02 does not give one. Our concern is different: the operator of the service already has the privileged position of any Matrix server operator, while the Terms of Use state that it cannot access communications.</p>
+  </details>
+
+  <details>
+    <summary>Why publish the description of a government cipher?</summary>
+    <p>A cipher shipped inside a publicly downloadable app is already in the hands of anyone who looks. Strong cryptography does not depend on its design being secret, and public review is how flaws like the one we found get caught. The Choro-02 symmetry is a property of the design itself, so it cannot be fixed by an app update.</p>
+  </details>
+
+  <details>
+    <summary>Did you attack government systems?</summary>
+    <p>No. We analyzed the app distributed in the public app stores and ran all experiments in our own lab. The only contact with government infrastructure was the public discovery requests that every client sends before login.</p>
+  </details>
+
+  <details>
+    <summary>Has it been fixed?</summary>
+    <p>At the time of writing, no updated version is available in the app stores, so we could not verify any fixes. ABIN stated that version 4 is planned for December 2026. <span class="todo">TODO: update before release.</span></p>
+  </details>
+
+  <details>
+    <summary>Why “Choro is Free”?</summary>
+    <p>In Brazilian Portuguese, <em>choro</em> means crying, and it is also the name of a traditional genre of Brazilian popular music. Now that its description is public, the cipher is free for anyone to study.</p>
+  </details>
+</section>
+
+<section id="cite">
+  <h2>Cite</h2>
+<pre class="bib">@misc{choro-is-free,
+  author = {Diego F. Aranha},
+  title  = {Choro is Free: a security analysis of
+            a government {E2EE} communication app},
+  year   = {2026},
+  note   = {TODO: venue or ePrint reference}
+}</pre>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Contact: <a href="mailto:dfaranha@cs.au.dk">dfaranha@cs.au.dk</a>. This site uses no cookies, trackers or external resources.</p>
+  </div>
+</footer>
+
+</body>
+</html>

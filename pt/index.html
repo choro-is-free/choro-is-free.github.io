@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choro é Livre: uma análise de segurança do msg gov</title>
+<meta name="description" content="Uma análise de segurança do msg gov, o aplicativo de mensagens cifradas do governo federal, e a primeira descrição pública da cifra de fluxo Choro-02.">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<!-- RASCUNHO: remover esta faixa e todos os elementos .todo antes de publicar (ver README.md). -->
+<div class="draft-banner">RASCUNHO — sob embargo — não compartilhar</div>
+
+<header class="top">
+  <div class="wrap">
+    <nav>
+      <a href="#resumo">Resumo</a>
+      <a href="#achados">Achados</a>
+      <a href="#usuarios">Para usuários</a>
+      <a href="#choro">A cifra</a>
+      <a href="#divulgacao">Divulgação</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="lang" href="../" hreflang="en" lang="en">English</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="hero">
+  <h1><span class="emoji" aria-hidden="true">😭</span> <em>Choro</em> é Livre</h1>
+  <p class="sub">Uma análise de segurança do <strong>msg gov</strong>, o aplicativo de mensagens cifradas do governo federal brasileiro, e a primeira descrição pública da sua cifra de fluxo de Estado, a <strong>Choro-02</strong>.</p>
+  <p class="authors">Diego F. Aranha — Universidade de Aarhus, Dinamarca</p>
+  <div class="buttons">
+    <a class="btn primary" href="../paper/choro-is-free-pt.pdf">Artigo (PDF)</a>
+    <a class="btn" href="../paper/choro-is-free.pdf">Artigo em inglês (PDF)</a>
+    <a class="btn" href="https://drive.proton.me/urls/SX4GBNJW1C#J1OlOrbPTq2d">Artefatos</a>
+  </div>
+  <p><span class="todo">TODO: adicionar os PDFs em paper/ e o link do ePrint/arXiv na publicação.</span></p>
+</div>
+
+<section id="resumo">
+  <h2>Resumo</h2>
+  <div class="tldr">
+    <p>O <strong>msg gov</strong> é uma versão modificada do mensageiro de código aberto Element (Matrix), distribuída a servidores públicos federais. Segundo sua divulgação, ele oferece “duas camadas de criptografia” com uma cifra proprietária projetada pela Agência Brasileira de Inteligência (CEPESC/ABIN), criptografia de ponta a ponta de todas as comunicações, inclusive chamadas, e proteção pós-quântica.</p>
+    <p>Constatamos que <strong>cada acréscimo criptográfico é inócuo ou incorreto</strong>, e que a segurança real do aplicativo é exatamente a do código original do Element, que ele herdou. A cifra de Estado, Choro-02, tem ainda uma falha estrutural que permite recuperar a chave em minutos a partir de um par específico de saídas, embora o aplicativo, tal como implantado, não exponha esses pares.</p>
+  </div>
+</section>
+
+<section id="achados">
+  <h2>O que encontramos</h2>
+  <p>Analisamos o aplicativo Android disponível publicamente (código de versão 223410280; versão 2.1.11 no iOS). Cada linha compara o que o aplicativo sugere com o que o binário de fato faz.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Componente</th><th>Divulgado ou sugerido</th><th>O que de fato faz</th></tr></thead>
+    <tbody>
+      <tr><td>Cifra Choro-02</td><td>Uma cifra de fluxo robusta</td><td class="bad">Simetria exata em todas as rodadas; recuperação da chave a partir de um único “par deslizado” de saídas</td></tr>
+      <tr><td>Cifração de mensagens</td><td>Uma segunda camada, independente</td><td class="bad">A Choro-02 roda dentro do AES-256-CBC sob a <em>mesma chave</em> e, portanto, não acrescenta proteção</td></tr>
+      <tr><td>Chamadas 1:1</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Todos os quadros de todas as chamadas são cifrados com uma única chave e um único nonce, constantes e fixos no código, tirados de um teste</td></tr>
+      <tr><td>Chamadas em grupo</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Sem cifração de quadros; o servidor de conferência vê a mídia em texto claro <span class="todo">TODO: revisar após a verificação das chamadas em grupo na v2.1.14</span></td></tr>
+      <tr><td>Camada pós-quântica</td><td>Troca de chaves híbrida com ML-KEM-1024</td><td class="bad">As chaves são geradas e anunciadas, mas nunca usadas</td></tr>
+      <tr><td>Interface da biblioteca</td><td>Criptografia autenticada</td><td class="bad">Expõe uma cifra de fluxo pura, sem proteção de integridade</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>O que continua intacto</h3>
+  <p>Como as modificações atingiram o código de mensagens, de verificação e de chamadas, conferimos as propriedades de que depende a segurança real do aplicativo. Elas se mantêm: as mensagens são autenticadas antes de decifradas, o material de chave vem de um gerador de números aleatórios adequado, a verificação de dispositivos por emojis ou números (SAS) está inalterada, e as chamadas mantêm a cifração de transporte padrão do WebRTC (DTLS-SRTP), com verificação de impressões digitais.</p>
+</section>
+
+<section id="usuarios">
+  <h2>O que isso significa para os usuários</h2>
+  <div class="cards">
+    <div class="card ok">
+      <h3>Terceiros na rede</h3>
+      <p>Suas mensagens e chamadas 1:1 continuam protegidas pela criptografia padrão do Matrix/Element e pela cifração de transporte do WebRTC, que nossos achados não afetam.</p>
+    </div>
+    <div class="card warn">
+      <h3>O operador do serviço</h3>
+      <p>As camadas acrescentadas <strong>não oferecem proteção adicional</strong> contra o operador do servidor, que, segundo os Termos de Uso, não tem acesso às comunicações. Um servidor malicioso pode realizar os mesmos ataques possíveis contra o Element comum. <span class="todo">TODO: alinhar o texto sobre chamadas em grupo com o artigo.</span></p>
+    </div>
+    <div class="card warn">
+      <h3>Computadores quânticos futuros</h3>
+      <p>A proteção pós-quântica divulgada não está ativa. O tráfego gravado hoje está protegido apenas por criptografia clássica.</p>
+    </div>
+  </div>
+  <h3>O que você pode fazer</h3>
+  <ul>
+    <li><strong>Verifique os dispositivos</strong> das pessoas com quem conversa (a comparação de emojis). É isso que protege você contra a inclusão de dispositivos desconhecidos nas suas conversas.</li>
+    <li><strong>Tenha cautela com chamadas em grupo</strong> para assuntos sensíveis, até que o operador confirme que elas são cifradas de ponta a ponta. <span class="todo">TODO: confirmar após a verificação das chamadas em grupo.</span></li>
+    <li><strong>Instale as atualizações</strong> quando a versão 4 for lançada, e confira nas notas de versão as correções listadas abaixo.</li>
+  </ul>
+</section>
+
+<section id="choro">
+  <h2>A cifra Choro-02</h2>
+  <p>A Choro-02 é a cifra de fluxo no núcleo da <code>libharpia</code>, a biblioteca criptográfica do governo. Seu projeto nunca tinha sido publicado. Nós a extraímos do aplicativo, validamos nossa descrição byte a byte contra o binário e a publicamos no artigo, para que especialistas independentes possam analisá-la.</p>
+  <p>A cifra segue o modelo do ChaCha e tem boa difusão, mas apresenta um defeito estrutural: uma simetria exata, que vale com probabilidade um em todas as rodadas, independentemente do número de rodadas. Ela lembra os conhecidos “pares deslizados” da Salsa20 e não existe na ChaCha20. A partir de um único par deslizado de blocos de saída, é possível recuperar a chave completa em minutos, em um notebook.</p>
+  <p>No aplicativo implantado, essa falha é <strong>certificacional</strong>: as chaves são derivadas com HKDF, de modo que um atacante não consegue obter um par deslizado, e não encontramos indício de <em>backdoor</em> deliberado. É, porém, o tipo de propriedade que a revisão pública tem a função de detectar antes que uma cifra entre em uso.</p>
+</section>
+
+<section id="divulgacao">
+  <h2>Divulgação</h2>
+  <p>Seguimos um processo de divulgação coordenada, com prazo de 90 dias. Todos os experimentos ocorreram em laboratório isolado, com clientes Matrix e servidor sob nosso controle; não acessamos comunicações de nenhum usuário real nem criamos contas no serviço em produção.</p>
+  <ol class="timeline">
+    <li><span class="when">Setembro de 2026</span>Relatório enviado às partes afetadas por meio dos CSIRTs do governo federal, com instruções de reprodução e ferramentas de análise.</li>
+    <li><span class="when">15 de outubro de 2026</span>O Serpro, operador do serviço, respondeu que o desenvolvimento é de responsabilidade exclusiva da ABIN e encaminhou o relatório. No mesmo dia, a gerência do projeto na ABIN reconheceu os achados e anunciou uma nova versão para dezembro de 2026.</li>
+    <li><span class="when">Dezembro de 2026</span>Lançamento previsto da versão 4. <span class="todo">TODO: atualizar com o que foi corrigido e se verificamos as correções.</span></li>
+    <li><span class="when"><span class="todo">TODO: data</span></span>Publicação do artigo.</li>
+  </ol>
+  <p>Também comunicamos aos autores as fragilidades do protótipo pós-quântico publicado, no qual a próxima versão se baseia (<a href="https://github.com/mdo-br/matrix_pqc/issues/1">issue</a>).</p>
+</section>
+
+<section id="perguntas">
+  <h2>Perguntas frequentes</h2>
+
+  <details>
+    <summary>O msg gov está quebrado? Alguém pode ler minhas mensagens?</summary>
+    <p>Não em razão dos nossos achados. A proteção que de fato funciona vem do código aberto do Element/Matrix, no qual o msg gov se baseia. Os acréscimos feitos sobre ele não entregam a segurança divulgada; o aplicativo, portanto, não é mais seguro do que o Element comum, e as alegações feitas sobre ele não são precisas.</p>
+  </details>
+
+  <details>
+    <summary>Vocês encontraram um <em>backdoor</em>?</summary>
+    <p>Não. Não encontramos indício de <em>backdoor</em> deliberado, e a falha da Choro-02 não oferece um. Nossa preocupação é outra: o operador do serviço já ocupa a posição privilegiada de qualquer operador de servidor Matrix, enquanto os Termos de Uso afirmam que ele não tem acesso às comunicações.</p>
+  </details>
+
+  <details>
+    <summary>Por que publicar a descrição de uma cifra de governo?</summary>
+    <p>Uma cifra embarcada em um aplicativo de download público já está ao alcance de qualquer pessoa que a procure. Criptografia forte não depende do sigilo do seu projeto, e é a revisão pública que detecta falhas como a que encontramos. A simetria da Choro-02 é uma propriedade do próprio projeto da cifra e não pode ser corrigida por uma atualização do aplicativo.</p>
+  </details>
+
+  <details>
+    <summary>Vocês atacaram sistemas do governo?</summary>
+    <p>Não. Analisamos o aplicativo distribuído nas lojas públicas e realizamos todos os experimentos em nosso próprio laboratório. O único contato com a infraestrutura do governo foram as consultas públicas de descoberta que todo cliente envia antes do login.</p>
+  </details>
+
+  <details>
+    <summary>Já foi corrigido?</summary>
+    <p>Até o momento, nenhuma versão atualizada está disponível nas lojas, por isso não pudemos verificar correções. A ABIN informou que a versão 4 está prevista para dezembro de 2026. <span class="todo">TODO: atualizar antes da publicação.</span></p>
+  </details>
+
+  <details>
+    <summary>Por que “Choro é Livre”?</summary>
+    <p><em>Choro</em> é o ato de chorar e também o nome de um gênero tradicional da música popular brasileira. Agora que sua descrição é pública, a cifra está livre para qualquer pessoa estudar.</p>
+  </details>
+</section>
+
+<section id="citar">
+  <h2>Como citar</h2>
+<pre class="bib">@misc{choro-is-free,
+  author = {Diego F. Aranha},
+  title  = {Choro is Free: a security analysis of
+            a government {E2EE} communication app},
+  year   = {2026},
+  note   = {TODO: venue or ePrint reference}
+}</pre>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Contato: <a href="mailto:dfaranha@cs.au.dk">dfaranha@cs.au.dk</a>. Este site não usa cookies, rastreadores nem recursos externos.</p>
+  </div>
+</footer>
+
+</body>
+</html>
