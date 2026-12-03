@@ -11,9 +11,6 @@
 </head>
 <body>
 
-<!-- RASCUNHO: remover esta faixa e todos os elementos .todo antes de publicar (ver README.md). -->
-<div class="draft-banner">RASCUNHO — sob embargo — não compartilhar</div>
-
 <header class="top">
   <div class="wrap">
     <nav>
@@ -39,7 +36,6 @@
     <a class="btn" href="../paper/choro-is-free.pdf">Artigo em inglês (PDF)</a>
     <a class="btn" href="https://drive.proton.me/urls/SX4GBNJW1C#J1OlOrbPTq2d">Artefatos</a>
   </div>
-  <p><span class="todo">TODO: adicionar os PDFs em paper/ e o link do ePrint/arXiv na publicação.</span></p>
 </div>
 
 <section id="resumo">
@@ -60,7 +56,7 @@
       <tr><td>Cifra Choro-02</td><td>Uma cifra de fluxo robusta</td><td class="bad">Simetria exata em todas as rodadas; recuperação da chave a partir de um único “par deslizado” de saídas</td></tr>
       <tr><td>Cifração de mensagens</td><td>Uma segunda camada, independente</td><td class="bad">A Choro-02 roda dentro do AES-256-CBC sob a <em>mesma chave</em> e, portanto, não acrescenta proteção</td></tr>
       <tr><td>Chamadas 1:1</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Todos os quadros de todas as chamadas são cifrados com uma única chave e um único nonce, constantes e fixos no código, tirados de um teste</td></tr>
-      <tr><td>Chamadas em grupo</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Sem cifração de quadros; o servidor de conferência vê a mídia em texto claro <span class="todo">TODO: revisar após a verificação das chamadas em grupo na v2.1.14</span></td></tr>
+      <tr><td>Chamadas em grupo</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Sem cifração de quadros; o servidor de conferência vê a mídia em texto claro. A versão atual oculta os botões que iniciam uma chamada em grupo, mas ainda é possível entrar em uma</td></tr>
       <tr><td>Camada pós-quântica</td><td>Troca de chaves híbrida com ML-KEM-1024</td><td class="bad">As chaves são geradas e anunciadas, mas nunca usadas</td></tr>
       <tr><td>Interface da biblioteca</td><td>Criptografia autenticada</td><td class="bad">Expõe uma cifra de fluxo pura, sem proteção de integridade</td></tr>
     </tbody>
@@ -80,7 +76,7 @@
     </div>
     <div class="card warn">
       <h3>O operador do serviço</h3>
-      <p>As camadas acrescentadas <strong>não oferecem proteção adicional</strong> contra o operador do servidor, que, segundo os Termos de Uso, não tem acesso às comunicações. Um servidor malicioso pode realizar os mesmos ataques possíveis contra o Element comum. <span class="todo">TODO: alinhar o texto sobre chamadas em grupo com o artigo.</span></p>
+      <p>As camadas acrescentadas <strong>não oferecem proteção adicional</strong> contra o operador do servidor, que, segundo os Termos de Uso, não tem acesso às comunicações. Um servidor malicioso pode realizar os mesmos ataques possíveis contra o Element comum, inclusive direcionar chamadas em grupo para um servidor de conferência que ele mesmo opere.</p>
     </div>
     <div class="card warn">
       <h3>Computadores quânticos futuros</h3>
@@ -90,7 +86,7 @@
   <h3>O que você pode fazer</h3>
   <ul>
     <li><strong>Verifique os dispositivos</strong> das pessoas com quem conversa (a comparação de emojis). É isso que protege você contra a inclusão de dispositivos desconhecidos nas suas conversas.</li>
-    <li><strong>Tenha cautela com chamadas em grupo</strong> para assuntos sensíveis, até que o operador confirme que elas são cifradas de ponta a ponta. <span class="todo">TODO: confirmar após a verificação das chamadas em grupo.</span></li>
+    <li><strong>Evite chamadas em grupo</strong> para assuntos sensíveis, inclusive chamadas em mensagens diretas com mais de dois membros: elas não são cifradas de ponta a ponta.</li>
     <li><strong>Instale as atualizações</strong> quando a versão 4 for lançada, e confira nas notas de versão as correções listadas abaixo.</li>
   </ul>
 </section>
@@ -104,12 +100,12 @@
 
 <section id="divulgacao">
   <h2>Divulgação</h2>
-  <p>Seguimos um processo de divulgação coordenada, com prazo de 90 dias. Todos os experimentos ocorreram em laboratório isolado, com clientes Matrix e servidor sob nosso controle; não acessamos comunicações de nenhum usuário real nem criamos contas no serviço em produção.</p>
+  <p>Seguimos um processo de divulgação coordenada, com prazo de 90 dias, encurtado por acordo mútuo com a ABIN. Todos os experimentos ocorreram em laboratório isolado, com clientes Matrix e servidor sob nosso controle; não acessamos comunicações de nenhum usuário real nem criamos contas no serviço em produção.</p>
   <ol class="timeline">
     <li><span class="when">Setembro de 2026</span>Relatório enviado às partes afetadas por meio dos CSIRTs do governo federal, com instruções de reprodução e ferramentas de análise.</li>
     <li><span class="when">15 de outubro de 2026</span>O Serpro, operador do serviço, respondeu que o desenvolvimento é de responsabilidade exclusiva da ABIN e encaminhou o relatório. No mesmo dia, a gerência do projeto na ABIN reconheceu os achados e anunciou uma nova versão para dezembro de 2026.</li>
-    <li><span class="when">Dezembro de 2026</span>Lançamento previsto da versão 4. <span class="todo">TODO: atualizar com o que foi corrigido e se verificamos as correções.</span></li>
-    <li><span class="when"><span class="todo">TODO: data</span></span>Publicação do artigo.</li>
+    <li><span class="when">Dezembro de 2026</span>Lançamento previsto da versão 4. Na data da publicação, as lojas ainda oferecem a versão 2.1.14.</li>
+    <li><span class="when">4 de dezembro de 2026</span>Publicação do artigo e deste site, antes do prazo original, por acordo com a ABIN.</li>
   </ol>
   <p>Também comunicamos aos autores as fragilidades do protótipo pós-quântico publicado, no qual a próxima versão se baseia (<a href="https://github.com/mdo-br/matrix_pqc/issues/1">issue</a>).</p>
 </section>
@@ -139,7 +135,7 @@
 
   <details>
     <summary>Já foi corrigido?</summary>
-    <p>Até o momento, nenhuma versão atualizada está disponível nas lojas, por isso não pudemos verificar correções. A ABIN informou que a versão 4 está prevista para dezembro de 2026. <span class="todo">TODO: atualizar antes da publicação.</span></p>
+    <p>Até o momento, nenhuma versão atualizada está disponível nas lojas, por isso não pudemos verificar correções. A ABIN informou que a versão 4 está prevista para dezembro de 2026.</p>
   </details>
 
   <details>
@@ -155,7 +151,7 @@
   title  = {Choro is Free: a security analysis of
             a government {E2EE} communication app},
   year   = {2026},
-  note   = {TODO: venue or ePrint reference}
+  howpublished = {\url{https://choro-is-free.github.io/}}
 }</pre>
 </section>
 

@@ -11,9 +11,6 @@
 </head>
 <body>
 
-<!-- DRAFT: remove this banner and every .todo element before publishing (see README.md). -->
-<div class="draft-banner">DRAFT — under embargo — do not share</div>
-
 <header class="top">
   <div class="wrap">
     <nav>
@@ -39,7 +36,6 @@
     <a class="btn" href="paper/choro-is-free-pt.pdf">Paper in Portuguese (PDF)</a>
     <a class="btn" href="https://drive.proton.me/urls/SX4GBNJW1C#J1OlOrbPTq2d">Artifacts</a>
   </div>
-  <p><span class="todo">TODO: add the PDFs under paper/ and an ePrint/arXiv link at release.</span></p>
 </div>
 
 <section id="summary">
@@ -60,7 +56,7 @@
       <tr><td>Choro-02 cipher</td><td>A sound stream cipher</td><td class="bad">Exact symmetry through all rounds; key recovery from a single “slid pair” of outputs</td></tr>
       <tr><td>Message encryption</td><td>A second, independent layer</td><td class="bad">Choro-02 runs inside AES-256-CBC under the <em>same key</em>, so it adds no protection</td></tr>
       <tr><td>1:1 calls</td><td>End-to-end encrypted media frames</td><td class="bad">Every frame of every call is encrypted under one constant, hardcoded key and nonce, taken from a test fixture</td></tr>
-      <tr><td>Group calls</td><td>End-to-end encrypted media frames</td><td class="bad">No frame encryption; the conference server sees plaintext media <span class="todo">TODO: revise after the v2.1.14 group-call check</span></td></tr>
+      <tr><td>Group calls</td><td>End-to-end encrypted media frames</td><td class="bad">No frame encryption; the conference server sees plaintext media. The current release hides the buttons that start a group call, but users can still join one</td></tr>
       <tr><td>Post-quantum layer</td><td>Hybrid ML-KEM-1024 key exchange</td><td class="bad">Keys are generated and advertised but never used</td></tr>
       <tr><td>Library interface</td><td>Authenticated encryption</td><td class="bad">Exposes a raw stream cipher without integrity protection</td></tr>
     </tbody>
@@ -80,7 +76,7 @@
     </div>
     <div class="card warn">
       <h3>The service operator</h3>
-      <p>The added layers give <strong>no extra protection</strong> against the operator of the server, which the Terms of Use say cannot access communications. A malicious server can mount the same attacks it could against ordinary Element. <span class="todo">TODO: align the group-call wording with the paper.</span></p>
+      <p>The added layers give <strong>no extra protection</strong> against the operator of the server, which the Terms of Use say cannot access communications. A malicious server can mount the same attacks it could against ordinary Element, including sending group calls through a conference server it runs.</p>
     </div>
     <div class="card warn">
       <h3>Future quantum computers</h3>
@@ -90,7 +86,7 @@
   <h3>What you can do</h3>
   <ul>
     <li><strong>Verify devices</strong> of the people you talk to (the emoji comparison). This is what defends you against unknown devices being added to your conversations.</li>
-    <li><strong>Be cautious with group calls</strong> for sensitive content until the operator confirms they are end-to-end encrypted. <span class="todo">TODO: confirm after the group-call check.</span></li>
+    <li><strong>Avoid group calls</strong> for sensitive content, including calls in direct messages with more than two members: they are not end-to-end encrypted.</li>
     <li><strong>Install updates</strong> when version 4 is released, and check the release notes for the fixes listed below.</li>
   </ul>
 </section>
@@ -104,12 +100,12 @@
 
 <section id="disclosure">
   <h2>Disclosure</h2>
-  <p>We followed a coordinated disclosure process with a 90-day window. All experiments ran in an isolated lab, with Matrix clients and a server under our control; we did not access any real user’s communications or create accounts on the production service.</p>
+  <p>We followed a coordinated disclosure process with a 90-day window, shortened by mutual agreement with ABIN. All experiments ran in an isolated lab, with Matrix clients and a server under our control; we did not access any real user’s communications or create accounts on the production service.</p>
   <ol class="timeline">
     <li><span class="when">September 2026</span>Report sent to the affected parties through the federal government CSIRTs, with reproduction instructions and analysis tools.</li>
     <li><span class="when">October 15, 2026</span>Serpro, the operator, replied that development is the sole responsibility of ABIN and forwarded the report. ABIN’s project management acknowledged the findings the same day and announced a new version for December 2026.</li>
-    <li><span class="when">December 2026</span>Planned release of version 4. <span class="todo">TODO: update with what was fixed and whether we verified it.</span></li>
-    <li><span class="when"><span class="todo">TODO: date</span></span>Public release of the paper.</li>
+    <li><span class="when">December 2026</span>Planned release of version 4. At the time of publication, the app stores still offer version 2.1.14.</li>
+    <li><span class="when">December 4, 2026</span>Public release of the paper and this website, ahead of the original deadline by agreement with ABIN.</li>
   </ol>
   <p>We also reported weaknesses in the published post-quantum prototype that the next version builds on to its authors (<a href="https://github.com/mdo-br/matrix_pqc/issues/1">issue</a>).</p>
 </section>
@@ -139,7 +135,7 @@
 
   <details>
     <summary>Has it been fixed?</summary>
-    <p>At the time of writing, no updated version is available in the app stores, so we could not verify any fixes. ABIN stated that version 4 is planned for December 2026. <span class="todo">TODO: update before release.</span></p>
+    <p>At the time of writing, no updated version is available in the app stores, so we could not verify any fixes. ABIN stated that version 4 is planned for December 2026.</p>
   </details>
 
   <details>
@@ -155,7 +151,7 @@
   title  = {Choro is Free: a security analysis of
             a government {E2EE} communication app},
   year   = {2026},
-  note   = {TODO: venue or ePrint reference}
+  howpublished = {\url{https://choro-is-free.github.io/}}
 }</pre>
 </section>
 

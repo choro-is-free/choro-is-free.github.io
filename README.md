@@ -15,14 +15,13 @@ Preview locally:
 
 ## Before publishing
 
-- [ ] Remove the `.draft-banner` div and every `.todo` span from both pages
-      (`grep -n todo site/index.html site/pt/index.html`).
-- [ ] Revise the group-call wording (table, "service operator" card,
-      "what you can do") to match the final paper.
-- [ ] Fill in the release date and the version 4 / fix status.
-- [ ] Add both PDFs under `paper/` and the ePrint/arXiv link; complete the
-      BibTeX entry.
-- [ ] Check the artifacts link is the final one.
+- [x] Draft banner and TODO markers removed; group-call wording, timeline and
+      release date (December 4, 2026) filled in.
+- [x] PDFs in `paper/` (built from `overleaf/` and `overleaf-pt/` on Dec 3).
+      Replace them if the final papers are rebuilt.
+- [ ] Add an ePrint/arXiv link and venue to the BibTeX entry when available.
+- [ ] Make the repo public and enable Pages (Settings → Pages → deploy from
+      `main`, root).
 
 ## Deploying
 
