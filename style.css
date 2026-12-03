@@ -5,8 +5,8 @@
   --muted: #cfd0d6;
   --rule: #3e3e44;
   --card: #34353a;
-  --accent: #a9c7d8;
-  --accent-soft: #32393e;
+  --accent: #7cb4f0;
+  --accent-soft: #2c3747;
   --warn: #e3b892;
   --warn-soft: #3b352f;
   --ok: #adcfae;
@@ -78,7 +78,7 @@ code { background: var(--accent-soft); padding: 0.05em 0.3em; border-radius: 4px
   box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
   text-decoration: none;
 }
-.btn.primary:hover { background: #c6dbe7; border-color: #c6dbe7; color: var(--bg); }
+.btn.primary:hover { background: #a9cdf6; border-color: #a9cdf6; color: var(--bg); }
 .btn:active { transform: translateY(0); box-shadow: none; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
