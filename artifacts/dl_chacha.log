@@ -1,0 +1,5 @@
+
+ChaCha20 (80 QR): search N = 2^20 per difference, 65536 pairs per q, noise floor ~ 2^-7.7  [0s]
+  q=12: best |eps| =    2^-2.3  (14, 21) -> (0,0) | confirm N = 2^24: 2^-2.3 (810.7 sd)
+  q=15: best |eps| =    2^-2.3  (13, 21) -> (3,0) | confirm N = 2^24: 2^-2.3 (809.2 sd)
+  q=16: best |eps| =    2^-7.7  (14, 0) -> (6,22)  [within 2x noise floor] | confirm N = 2^24: 2^-14.1 (0.2 sd)

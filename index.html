@@ -34,7 +34,7 @@
   <div class="buttons">
     <a class="btn primary" href="paper/choro-is-free.pdf">Paper (PDF)</a>
     <a class="btn" href="paper/choro-is-free-pt.pdf">Paper in Portuguese (PDF)</a>
-    <a class="btn" href="https://drive.proton.me/urls/SX4GBNJW1C#J1OlOrbPTq2d">Artifacts</a>
+    <a class="btn" href="https://github.com/choro-is-free/choro-is-free.github.io/tree/main/artifacts">Artifacts</a>
   </div>
 </div>
 
@@ -96,6 +96,7 @@
   <p>Choro-02 is the stream cipher at the core of <code>libharpia</code>, the government’s cryptographic library. Its design had not been published. We extracted it from the app, validated our description byte-for-byte against the binary, and publish it in the paper, so that independent experts can analyze it.</p>
   <p>The cipher is a ChaCha-like design that diffuses well, but has one structural defect: an exact symmetry that holds with probability one through all rounds, regardless of the number of rounds. It resembles the known “slid pairs” of Salsa20 and is absent from ChaCha20. Given a single slid pair of output blocks, the full key can be recovered in minutes on a laptop.</p>
   <p>In the deployed app this flaw is <strong>certificational</strong>: keys are derived with HKDF, so an attacker cannot obtain a slid pair, and we found no evidence of a deliberate backdoor. It is, however, the kind of property that public review exists to catch before a cipher is deployed.</p>
+  <p>A reference implementation of Choro-02 and the scripts behind each experiment in the paper are <a href="https://github.com/choro-is-free/choro-is-free.github.io/tree/main/artifacts">available on GitHub</a> (<a href="files/choro-is-free-artifacts.zip">zip</a>), under the Apache 2.0 license.</p>
 </section>
 
 <section id="disclosure">

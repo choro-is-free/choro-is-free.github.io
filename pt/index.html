@@ -34,7 +34,7 @@
   <div class="buttons">
     <a class="btn primary" href="../paper/choro-is-free-pt.pdf">Artigo (PDF)</a>
     <a class="btn" href="../paper/choro-is-free.pdf">Artigo em inglês (PDF)</a>
-    <a class="btn" href="https://drive.proton.me/urls/SX4GBNJW1C#J1OlOrbPTq2d">Artefatos</a>
+    <a class="btn" href="https://github.com/choro-is-free/choro-is-free.github.io/tree/main/artifacts">Artefatos</a>
   </div>
 </div>
 
@@ -96,6 +96,7 @@
   <p>A Choro-02 é a cifra de fluxo no núcleo da <code>libharpia</code>, a biblioteca criptográfica do governo. Seu projeto nunca tinha sido publicado. Nós a extraímos do aplicativo, validamos nossa descrição byte a byte contra o binário e a publicamos no artigo, para que especialistas independentes possam analisá-la.</p>
   <p>A cifra segue o modelo do ChaCha e tem boa difusão, mas apresenta um defeito estrutural: uma simetria exata, que vale com probabilidade um em todas as rodadas, independentemente do número de rodadas. Ela lembra os conhecidos “pares deslizados” da Salsa20 e não existe na ChaCha20. A partir de um único par deslizado de blocos de saída, é possível recuperar a chave completa em minutos, em um notebook.</p>
   <p>No aplicativo implantado, essa falha é <strong>certificacional</strong>: as chaves são derivadas com HKDF, de modo que um atacante não consegue obter um par deslizado, e não encontramos indício de <em>backdoor</em> deliberado. É, porém, o tipo de propriedade que a revisão pública tem a função de detectar antes que uma cifra entre em uso.</p>
+  <p>Uma implementação de referência da Choro-02 e os scripts de cada experimento do artigo estão <a href="https://github.com/choro-is-free/choro-is-free.github.io/tree/main/artifacts">disponíveis no GitHub</a> (<a href="../files/choro-is-free-artifacts.zip">zip</a>), sob a licença Apache 2.0.</p>
 </section>
 
 <section id="divulgacao">

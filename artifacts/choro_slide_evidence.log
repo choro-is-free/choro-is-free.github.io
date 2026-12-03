@@ -1,0 +1,35 @@
+python3 choro_slide_evidence.py --pairs 10 --blind 200000
+solver: z3 (slow; pip install bitwuzla)
+
+E1  structure
+    P == R^16 on 8 random states:            True
+    P o R == R o P:                            True
+    R_inv o R == id (Phi2 = A4^-1 o S2 = R^-1): True
+
+E2  valid slid pairs (built with knowledge of both states)
+E3  key recovery: attacker sees ks1, ks2 and s1's nonce/counter only
+    pair 0: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unsat, unique true key=True  (349.3s)
+    pair 1: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unsat, unique true key=True  (198.5s)
+    pair 2: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unknown, unique true key=True  (356.3s)
+    pair 3: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unsat, unique true key=True  (184.1s)
+    pair 4: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 2 cand(s), end=unsat, unique true key=True  (86.6s)
+    pair 5: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unsat, unique true key=True  (52.1s)
+    pair 6: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 2 cand(s), end=unsat, unique true key=True  (182.6s)
+    pair 7: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unsat, unique true key=True  (153.3s)
+    pair 8: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 1 cand(s), end=unsat, unique true key=True  (133.1s)
+    pair 9: slide through P=True  visible words=[10, 11, 14, 15]  linear conds=True  | 2 cand(s), end=unsat, unique true key=True  (62.7s)
+    => unique correct key recovered for 10/10 pairs
+
+E4  key recovery on the audit's frozen vectors (validated against libharpia.so)
+    vector 0: 1 cand(s), recovered k1 == audit k1: True  (71.4s)
+    vector 1: 2 cand(s), recovered k1 == audit k1: True  (183.3s)
+    vector 2: 2 cand(s), recovered k1 == audit k1: True  (220.0s)
+    vector 3: 1 cand(s), recovered k1 == audit k1: True  (47.6s)
+
+L1  the relation is a key-dependent nonlinear map, not a key difference
+    distinct key1 XOR key2 values over 10 pairs: 10  (a fixed XOR relation would give 1)
+    flip 1 key bit of s1 -> partner state words changed: 7/16; partner still valid: False
+
+L2  partner existence depends on the secret key
+    same nonce/counter, one key bit flipped: partner still valid in 30/240
+    random key, attacker-chosen random nonce/ctr-hi (ctr-lo pinned): 0/200000 have a valid partner (heuristic rate ~2^-96)

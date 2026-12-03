@@ -6,7 +6,9 @@ resources.
 - `index.html` — English
 - `pt/index.html` — Portuguese (pt-BR)
 - `style.css`, `favicon.svg`
-- `paper/` — put `choro-is-free.pdf` and `choro-is-free-pt.pdf` here at release
+- `paper/` — the English and Portuguese PDFs
+- `artifacts/` — cleaned reproducibility artifacts (Apache-2.0); source: `../evidence/public/`
+- `files/choro-is-free-artifacts.zip` — the same artifacts as one download
 - `.nojekyll` — tells GitHub Pages to serve files as-is
 
 Preview locally:
