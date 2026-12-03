@@ -64,7 +64,7 @@
   </div>
 
   <h3>O que continua intacto</h3>
-  <p>Como as modificações atingiram o código de mensagens, de verificação e de chamadas, conferimos as propriedades de que depende a segurança real do aplicativo. Elas se mantêm: as mensagens são autenticadas antes de decifradas, o material de chave vem de um gerador de números aleatórios adequado, a verificação de dispositivos por emojis ou números (SAS) está inalterada, e as chamadas mantêm a cifração de transporte padrão do WebRTC (DTLS-SRTP), com verificação de impressões digitais.</p>
+  <p>Como as modificações atingiram o código de mensagens, de verificação e de chamadas, conferimos as propriedades de que depende a segurança real do aplicativo. Elas se mantêm: as mensagens são autenticadas antes de decifradas, o material de chave vem de um gerador de números aleatórios adequado, a verificação de dispositivos por emojis ou números (SAS) está inalterada, e as chamadas mantêm a cifração de transporte padrão do WebRTC (DTLS-SRTP), com verificação de impressões digitais. O backup opcional de chaves também é o do Element original, sem modificações: sua chave é gerada no seu dispositivo, de modo que o servidor armazena apenas dados que não consegue decifrar, embora protegidos por criptografia clássica.</p>
 </section>
 
 <section id="usuarios">
@@ -102,7 +102,7 @@
   <h2>Divulgação</h2>
   <p>Seguimos um processo de divulgação coordenada, com prazo de 90 dias, encurtado por acordo mútuo com a ABIN. Todos os experimentos ocorreram em laboratório isolado, com clientes Matrix e servidor sob nosso controle; não acessamos comunicações de nenhum usuário real nem criamos contas no serviço em produção.</p>
   <ol class="timeline">
-    <li><span class="when">Fim de setembro de 2026</span>Relatório enviado às partes afetadas por meio dos CSIRTs do governo federal, com instruções de reprodução e ferramentas de análise.</li>
+    <li><span class="when">Fim de setembro de 2026</span>Relatório enviado às partes afetadas por meio dos CSIRTs do governo federal.</li>
     <li><span class="when">15 de outubro de 2026</span>O Serpro, operador do serviço, respondeu que o desenvolvimento é de responsabilidade exclusiva da ABIN e encaminhou o relatório. No mesmo dia, a gerência do projeto na ABIN reconheceu os achados e anunciou uma nova versão para dezembro de 2026.</li>
     <li><span class="when">Dezembro de 2026</span>Lançamento previsto da versão 4. Na data da publicação, o Google Play e a App Store ainda oferecem, respectivamente, as versões 2.1.14 e 2.1.11.</li>
     <li><span class="when">4 de dezembro de 2026</span>Publicação do artigo e deste site, antes do prazo original, por acordo com a ABIN.</li>
