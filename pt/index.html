@@ -48,20 +48,15 @@
 
 <section id="achados">
   <h2>O que encontramos</h2>
-  <p>Analisamos o aplicativo Android disponível publicamente (versão 2.1.14, código de versão 223410280; versão 2.1.11 no iOS). Cada linha compara o que o aplicativo sugere com o que o binário de fato faz.</p>
-  <div class="table-scroll">
-  <table>
-    <thead><tr><th>Componente</th><th>Divulgado ou sugerido</th><th>O que de fato faz</th></tr></thead>
-    <tbody>
-      <tr><td>Cifra Choro-02</td><td>Uma cifra de fluxo robusta</td><td class="bad">Simetria exata em todas as rodadas; recuperação da chave a partir de um único “par deslizado” de saídas</td></tr>
-      <tr><td>Cifração de mensagens</td><td>Uma segunda camada, independente</td><td class="bad">A Choro-02 roda dentro do AES-256-CBC sob a <em>mesma chave</em> e, portanto, não acrescenta proteção</td></tr>
-      <tr><td>Chamadas 1:1</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Todos os quadros de todas as chamadas são cifrados com uma única chave e um único nonce, constantes e fixos no código, tirados de um teste</td></tr>
-      <tr><td>Chamadas em grupo</td><td>Quadros de mídia cifrados de ponta a ponta</td><td class="bad">Sem cifração de quadros; o servidor de conferência vê a mídia em texto claro. A versão atual oculta os botões que iniciam uma chamada em grupo, mas ainda é possível entrar em uma</td></tr>
-      <tr><td>Camada pós-quântica</td><td>Troca de chaves híbrida com ML-KEM-1024</td><td class="bad">As chaves são geradas e anunciadas, mas nunca usadas</td></tr>
-      <tr><td>Interface da biblioteca</td><td>Criptografia autenticada</td><td class="bad">Expõe uma cifra de fluxo pura, sem proteção de integridade</td></tr>
-    </tbody>
-  </table>
-  </div>
+  <p>Analisamos o aplicativo Android disponível publicamente (versão 2.1.14, código de versão 223410280; versão 2.1.11 no iOS).</p>
+  <ul class="findings">
+    <li><strong>A cifra Choro-02</strong> tem uma simetria exata, válida em todas as rodadas; um único “par deslizado” de saídas revela a chave.</li>
+    <li><strong>A segunda camada de cifração não acrescenta proteção</strong>: a Choro-02 roda dentro do AES-256-CBC sob a <em>mesma chave</em>.</li>
+    <li><strong>Chamadas 1:1</strong>: todos os quadros de todas as chamadas são cifrados com uma única chave e um único nonce, constantes e fixos no código, tirados de um teste.</li>
+    <li><strong>As chamadas em grupo</strong> não têm cifração de quadros, e o servidor de conferência vê a mídia em texto claro. A versão atual oculta os botões que iniciam uma chamada em grupo, mas ainda é possível entrar em uma.</li>
+    <li><strong>A camada pós-quântica</strong> gera e anuncia chaves ML-KEM-1024, mas nunca as utiliza.</li>
+    <li><strong>A interface da biblioteca</strong> expõe uma cifra de fluxo pura, sem proteção de integridade, embora haja um modo autenticado disponível.</li>
+  </ul>
 
   <h3>O que continua intacto</h3>
   <p>Como as modificações atingiram o código de mensagens, de verificação e de chamadas, conferimos as propriedades de que depende a segurança real do aplicativo. Elas se mantêm: as mensagens são autenticadas antes de decifradas, o material de chave vem de um gerador de números aleatórios adequado, a verificação de dispositivos por emojis ou números (SAS) está inalterada, e as chamadas mantêm a cifração de transporte padrão do WebRTC (DTLS-SRTP), com verificação de impressões digitais. O backup opcional de chaves também é o do Element original, sem modificações: sua chave é gerada no seu dispositivo, de modo que o servidor armazena apenas dados que não consegue decifrar, embora protegidos por criptografia clássica.</p>

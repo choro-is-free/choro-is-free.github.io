@@ -48,20 +48,15 @@
 
 <section id="findings">
   <h2>What we found</h2>
-  <p>We analyzed the publicly available Android app (version 2.1.14, version code 223410280; version 2.1.11 on iOS). Each row compares what the app implies with what the binary actually does.</p>
-  <div class="table-scroll">
-  <table>
-    <thead><tr><th>Component</th><th>Advertised or implied</th><th>What it actually does</th></tr></thead>
-    <tbody>
-      <tr><td>Choro-02 cipher</td><td>A sound stream cipher</td><td class="bad">Exact symmetry through all rounds; key recovery from a single “slid pair” of outputs</td></tr>
-      <tr><td>Message encryption</td><td>A second, independent layer</td><td class="bad">Choro-02 runs inside AES-256-CBC under the <em>same key</em>, so it adds no protection</td></tr>
-      <tr><td>1:1 calls</td><td>End-to-end encrypted media frames</td><td class="bad">Every frame of every call is encrypted under one constant, hardcoded key and nonce, taken from a test fixture</td></tr>
-      <tr><td>Group calls</td><td>End-to-end encrypted media frames</td><td class="bad">No frame encryption; the conference server sees plaintext media. The current release hides the buttons that start a group call, but users can still join one</td></tr>
-      <tr><td>Post-quantum layer</td><td>Hybrid ML-KEM-1024 key exchange</td><td class="bad">Keys are generated and advertised but never used</td></tr>
-      <tr><td>Library interface</td><td>Authenticated encryption</td><td class="bad">Exposes a raw stream cipher without integrity protection</td></tr>
-    </tbody>
-  </table>
-  </div>
+  <p>We analyzed the publicly available Android app (version 2.1.14, version code 223410280; version 2.1.11 on iOS).</p>
+  <ul class="findings">
+    <li><strong>The Choro-02 cipher</strong> has an exact symmetry that holds through all rounds; a single “slid pair” of outputs reveals the key.</li>
+    <li><strong>The second encryption layer adds no protection</strong>: Choro-02 runs inside AES-256-CBC under the <em>same key</em>.</li>
+    <li><strong>1:1 calls</strong>: every frame of every call is encrypted under one constant, hardcoded key and nonce, taken from a test fixture.</li>
+    <li><strong>Group calls</strong> have no frame encryption, so the conference server sees plaintext media. The current release hides the buttons that start a group call, but users can still join one.</li>
+    <li><strong>The post-quantum layer</strong> generates and advertises ML-KEM-1024 keys but never uses them.</li>
+    <li><strong>The library interface</strong> exposes a raw stream cipher without integrity protection, although an authenticated mode is available.</li>
+  </ul>
 
   <h3>What is still intact</h3>
   <p>Because the fork modified the messaging, verification and calling code, we checked the properties that the app’s real security rests on. They hold: messages are authenticated before decryption, key material comes from a proper random number generator, emoji/decimal device verification (SAS) is unchanged, and calls keep standard WebRTC transport encryption (DTLS-SRTP) with fingerprint checks. The optional key backup is also upstream’s, unmodified: its key is generated on your device, so the server stores only data it cannot decrypt, though protected by classical cryptography.</p>
