@@ -7,6 +7,7 @@
   --card: #34353a;
   --accent: #7cb4f0;
   --accent-soft: #2c3747;
+  --accent-hover: #a9cdf6;
   --warn: #f5a25d;
   --warn-soft: #45342a;
   --ok: #6fd388;
@@ -15,6 +16,22 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --fg: #1b1c1f;
+  --muted: #55565d;
+  --rule: #dcdcd7;
+  --card: #ffffff;
+  --accent: #1f5fae;
+  --accent-soft: #e4edf8;
+  --accent-hover: #174a88;
+  --warn: #b2540e;
+  --warn-soft: #fbeee4;
+  --ok: #2d7a43;
+  --ok-soft: #e7f3ea;
 }
 
 * { box-sizing: border-box; }
@@ -78,7 +95,7 @@ code { background: var(--accent-soft); padding: 0.05em 0.3em; border-radius: 4px
   box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
   text-decoration: none;
 }
-.btn.primary:hover { background: #a9cdf6; border-color: #a9cdf6; color: var(--bg); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--bg); }
 .btn:active { transform: translateY(0); box-shadow: none; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
@@ -146,3 +163,23 @@ footer { color: var(--muted); font-size: 0.9rem; padding: 30px 0 50px; border-to
 
 ul.findings { padding-left: 1.2em; }
 ul.findings li { margin-bottom: 8px; }
+
+/* Header actions: theme switch + language link */
+.top-actions { display: flex; align-items: center; gap: 12px; }
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0; border-radius: 8px;
+  border: 1px solid var(--rule); background: transparent; color: var(--muted);
+  cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.theme-toggle:hover { color: var(--fg); border-color: var(--accent); background: var(--accent-soft); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .icon-moon { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+body { transition: background-color .2s ease, color .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  body, .theme-toggle { transition: none; }
+}
+
